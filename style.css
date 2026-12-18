@@ -1,0 +1,1041 @@
+/* ==========================================================================
+   CodeForge 代码工坊 — SillyTavern extension
+   The extension is deliberately self-contained: no remote CSS or fonts.
+   ========================================================================== */
+
+:root {
+    --cf-bg: #0d1117;
+    --cf-bg-elevated: #161b22;
+    --cf-pre-bg: #0b0f14;
+    --cf-border: rgba(240, 246, 252, 0.14);
+    --cf-text: #e6edf3;
+    --cf-muted: #8b949e;
+    --cf-accent: #7ee787;
+    --cf-accent-fg: #052e16;
+    --cf-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+    --cf-tok-comment: #8b949e;
+    --cf-tok-keyword: #ff7b72;
+    --cf-tok-string: #a5d6ff;
+    --cf-tok-number: #79c0ff;
+    --cf-tok-title: #d2a8ff;
+    --cf-tok-builtin: #ffa657;
+    --cf-tok-meta: #7ee787;
+    --cf-tok-tag: #7ee787;
+    --cf-tok-attr: #79c0ff;
+    --cf-tok-variable: #ffa657;
+}
+
+:root[data-cf-theme="light"] {
+    --cf-bg: #f6f8fa;
+    --cf-bg-elevated: #eaeef2;
+    --cf-pre-bg: #ffffff;
+    --cf-border: rgba(31, 35, 40, 0.16);
+    --cf-text: #24292f;
+    --cf-muted: #6e7781;
+    --cf-accent: #0969da;
+    --cf-accent-fg: #ffffff;
+    --cf-shadow: 0 10px 28px rgba(31, 35, 40, 0.14);
+    --cf-tok-comment: #6e7781;
+    --cf-tok-keyword: #cf222e;
+    --cf-tok-string: #0a3069;
+    --cf-tok-number: #0550ae;
+    --cf-tok-title: #8250df;
+    --cf-tok-builtin: #953800;
+    --cf-tok-meta: #116329;
+    --cf-tok-tag: #116329;
+    --cf-tok-attr: #0550ae;
+    --cf-tok-variable: #953800;
+}
+
+:root[data-cf-theme="neon"] {
+    --cf-bg: #0a0710;
+    --cf-bg-elevated: #130b1d;
+    --cf-pre-bg: #08050d;
+    --cf-border: rgba(189, 147, 249, 0.28);
+    --cf-text: #f2e9ff;
+    --cf-muted: #a08cb8;
+    --cf-accent: #00f5d4;
+    --cf-accent-fg: #001b17;
+    --cf-shadow: 0 14px 40px rgba(0, 245, 212, 0.12), 0 0 0 1px rgba(255, 0, 200, 0.06);
+    --cf-tok-comment: #7d6b91;
+    --cf-tok-keyword: #ff5fd2;
+    --cf-tok-string: #8ae9ff;
+    --cf-tok-number: #ffe066;
+    --cf-tok-title: #c792ea;
+    --cf-tok-builtin: #ff9e64;
+    --cf-tok-meta: #00f5d4;
+    --cf-tok-tag: #00f5d4;
+    --cf-tok-attr: #ff5fd2;
+    --cf-tok-variable: #ffe066;
+}
+
+/* --------------------------------------------------------------------------
+   Code card
+   -------------------------------------------------------------------------- */
+
+.cf-code {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0.85em 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid var(--cf-border);
+    border-radius: 12px;
+    background: var(--cf-bg);
+    color: var(--cf-text);
+    box-shadow: var(--cf-shadow);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.94em;
+    line-height: 1.55;
+    text-align: left;
+    isolation: isolate;
+}
+
+.cf-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.42rem 0.58rem 0.42rem 0.78rem;
+    background: var(--cf-bg-elevated);
+    border-bottom: 1px solid var(--cf-border);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 0.78em;
+    line-height: 1.4;
+}
+
+.cf-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    flex: 1 1 7rem;
+    flex-wrap: wrap;
+}
+
+.cf-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    color: var(--cf-accent);
+    font-size: 0.92em;
+    font-weight: 800;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.cf-lang-dot {
+    width: 0.52em;
+    height: 0.52em;
+    flex: none;
+    border-radius: 50%;
+    background: var(--cf-accent);
+    box-shadow: 0 0 8px var(--cf-accent);
+}
+
+.cf-meta {
+    color: var(--cf-muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+
+.cf-toolbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.cf-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 1.9em;
+    padding: 0.25em 0.58em;
+    border: 1px solid var(--cf-border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--cf-text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 0.92em;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+.cf-btn:hover {
+    border-color: var(--cf-accent);
+    background: rgba(127, 127, 127, 0.14);
+}
+
+.cf-btn:active {
+    transform: translateY(1px);
+}
+
+.cf-btn:focus-visible {
+    outline: 2px solid var(--cf-accent);
+    outline-offset: 2px;
+}
+
+.cf-btn.is-active {
+    border-color: var(--cf-accent);
+    background: var(--cf-accent);
+    color: var(--cf-accent-fg);
+}
+
+.cf-btn-primary {
+    border-color: var(--cf-accent);
+    background: var(--cf-accent);
+    color: var(--cf-accent-fg);
+}
+
+.cf-btn-primary:hover {
+    border-color: var(--cf-accent);
+    background: var(--cf-accent);
+    filter: brightness(1.07);
+}
+
+.cf-btn.cf-flash {
+    border-color: var(--cf-accent);
+    color: var(--cf-accent);
+}
+
+.cf-btn.is-active.cf-flash,
+.cf-btn-primary.cf-flash {
+    color: var(--cf-accent-fg);
+}
+
+/* Code body ----------------------------------------------------------------- */
+
+.cf-code pre.cf-pre {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    max-height: 72vh;
+    margin: 0;
+    padding: 0.85rem 0.95rem 0.95rem;
+    overflow: auto;
+    border: 0;
+    border-radius: 0;
+    background: var(--cf-pre-bg);
+    color: var(--cf-text);
+    font-family: inherit;
+    font-size: 1em;
+    line-height: 1.55;
+    tab-size: 4;
+    white-space: pre;
+    word-break: normal;
+    overflow-wrap: normal;
+    text-shadow: none;
+    scrollbar-color: var(--cf-border) transparent;
+    scrollbar-width: thin;
+}
+
+.cf-code pre.cf-pre::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.cf-code pre.cf-pre::-webkit-scrollbar-thumb {
+    background: var(--cf-border);
+    border-radius: 99px;
+}
+
+.cf-code pre.cf-pre::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.cf-code code.cf-code-content {
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 1em;
+    line-height: inherit;
+    white-space: pre;
+    text-shadow: none;
+}
+
+/* SillyTavern's built-in per-block copy icon is redundant with our toolbar.
+   Hiding it also makes late addCopyToCodeBlocks() calls harmless. */
+.cf-code .code-copy {
+    display: none !important;
+}
+
+.cf-line {
+    display: block;
+    min-height: 1.55em;
+    white-space: pre;
+}
+
+.cf-line::before {
+    content: attr(data-line);
+    display: inline-block;
+    box-sizing: border-box;
+    width: var(--cf-gutter, 3em);
+    margin-right: 0.65em;
+    padding-right: 0.65em;
+    border-right: 1px solid var(--cf-border);
+    color: var(--cf-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    vertical-align: top;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+    opacity: 0.72;
+}
+
+.cf-code.cf-wrap pre.cf-pre,
+.cf-code.cf-wrap code.cf-code-content,
+.cf-code.cf-wrap .cf-line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Long-code folding --------------------------------------------------------- */
+
+.cf-code.cf-collapsed pre.cf-pre {
+    max-height: calc(var(--cf-collapse-lines, 24) * 1.55em + 1.8rem);
+    overflow: hidden;
+}
+
+.cf-more {
+    position: relative;
+    z-index: 2;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-top: -3.4rem;
+    padding: 1.4rem 0 0.55rem;
+    background: linear-gradient(to bottom, transparent 0%, var(--cf-pre-bg) 72%);
+    pointer-events: none;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 0.78em;
+}
+
+.cf-code.cf-collapsed .cf-more {
+    display: flex;
+}
+
+.cf-more-btn {
+    pointer-events: auto;
+    background: var(--cf-bg-elevated);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Octicon-like highlight.js token palette ----------------------------------- */
+
+.cf-code .hljs-comment,
+.cf-code .hljs-quote {
+    color: var(--cf-tok-comment);
+    font-style: italic;
+}
+
+.cf-code .hljs-keyword,
+.cf-code .hljs-selector-tag,
+.cf-code .hljs-literal,
+.cf-code .hljs-section,
+.cf-code .hljs-link,
+.cf-code .hljs-doctag,
+.cf-code .hljs-type,
+.cf-code .hljs-name,
+.cf-code .hljs-selector-id,
+.cf-code .hljs-selector-class,
+.cf-code .hljs-selector-attr,
+.cf-code .hljs-selector-pseudo,
+.cf-code .hljs-template-tag {
+    color: var(--cf-tok-keyword);
+}
+
+.cf-code .hljs-string,
+.cf-code .hljs-regexp,
+.cf-code .hljs-symbol,
+.cf-code .hljs-bullet,
+.cf-code .hljs-addition,
+.cf-code .hljs-template-variable {
+    color: var(--cf-tok-string);
+}
+
+.cf-code .hljs-number,
+.cf-code .hljs-variable,
+.cf-code .hljs-params,
+.cf-code .hljs-property,
+.cf-code .hljs-attr {
+    color: var(--cf-tok-number);
+}
+
+.cf-code .hljs-title,
+.cf-code .hljs-title.class_,
+.cf-code .hljs-title.function_,
+.cf-code .hljs-built_in,
+.cf-code .hljs-class .hljs-title {
+    color: var(--cf-tok-title);
+}
+
+.cf-code .hljs-meta,
+.cf-code .hljs-meta .hljs-keyword,
+.cf-code .hljs-tag,
+.cf-code .hljs-tag .hljs-name,
+.cf-code .hljs-tag .hljs-attr {
+    color: var(--cf-tok-meta);
+}
+
+.cf-code .hljs-attribute {
+    color: var(--cf-tok-attr);
+}
+
+.cf-code .hljs-variable.language_,
+.cf-code .hljs-built_in {
+    color: var(--cf-tok-builtin);
+}
+
+.cf-code .hljs-deletion {
+    color: #ff7b72;
+}
+
+.cf-code .hljs-emphasis {
+    font-style: italic;
+}
+
+.cf-code .hljs-strong {
+    font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   In-message artifact preview
+   -------------------------------------------------------------------------- */
+
+.cf-artifact {
+    border-top: 1px solid var(--cf-border);
+    background: var(--cf-bg);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+.cf-artifact-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.54rem 0.75rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cf-text);
+    font: inherit;
+    font-size: 0.82em;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+}
+
+.cf-artifact-toggle:hover {
+    background: rgba(127, 127, 127, 0.1);
+}
+
+.cf-artifact-toggle:focus-visible {
+    outline: 2px solid var(--cf-accent);
+    outline-offset: -2px;
+}
+
+.cf-artifact-caret {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    color: var(--cf-accent);
+    font-size: 0.9em;
+    transition: transform 160ms ease;
+}
+
+.cf-artifact.cf-open .cf-artifact-caret {
+    transform: rotate(90deg);
+}
+
+.cf-artifact-title {
+    font-weight: 750;
+    letter-spacing: 0.01em;
+}
+
+.cf-artifact-badge {
+    flex: none;
+    padding: 0.08em 0.5em;
+    border: 1px solid var(--cf-border);
+    border-radius: 999px;
+    color: var(--cf-muted);
+    font-size: 0.84em;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.cf-artifact-spacer {
+    flex: 1 1 auto;
+}
+
+.cf-artifact-hint {
+    color: var(--cf-muted);
+    font-size: 0.88em;
+    white-space: nowrap;
+}
+
+.cf-artifact-body {
+    border-top: 1px solid var(--cf-border);
+}
+
+.cf-artifact-body[hidden] {
+    display: none;
+}
+
+.cf-artifact-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.32rem;
+    flex-wrap: wrap;
+    padding: 0.38rem 0.55rem;
+    background: var(--cf-bg-elevated);
+    border-bottom: 1px solid var(--cf-border);
+    font-size: 0.78em;
+    line-height: 1.35;
+}
+
+.cf-artifact-type {
+    padding: 0.08em 0.4em;
+    border-radius: 5px;
+    background: var(--cf-accent);
+    color: var(--cf-accent-fg);
+    font-size: 0.86em;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+
+.cf-artifact-status {
+    color: var(--cf-muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+
+.cf-artifact-frame-wrap {
+    position: relative;
+    display: block;
+    height: clamp(16rem, 50vh, 34rem);
+    min-height: 11rem;
+    max-height: 76vh;
+    overflow: hidden;
+    resize: vertical;
+    background: #ffffff;
+}
+
+.cf-artifact-frame-wrap.cf-loading::after {
+    content: "正在构建预览…";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: #ffffff;
+    color: #57606a;
+    font-size: 0.86rem;
+    pointer-events: none;
+}
+
+.cf-artifact-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Fullscreen / modal preview (still inside SillyTavern)
+   -------------------------------------------------------------------------- */
+
+body.cf-modal-open {
+    overflow: hidden !important;
+}
+
+.cf-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2147480000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(8px, 2vw, 28px);
+    box-sizing: border-box;
+    color: var(--cf-text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+.cf-modal[hidden] {
+    display: none !important;
+}
+
+.cf-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 4, 8, 0.76);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+}
+
+.cf-modal-dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(1440px, 96vw);
+    height: min(920px, 93vh);
+    max-height: 96vh;
+    overflow: hidden;
+    border: 1px solid var(--cf-border);
+    border-radius: 14px;
+    background: var(--cf-bg);
+    box-shadow: 0 30px 110px rgba(0, 0, 0, 0.58);
+}
+
+.cf-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.55rem 0.65rem 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--cf-border);
+    background: var(--cf-bg-elevated);
+    font-size: 0.9em;
+}
+
+.cf-modal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.cf-modal-mark {
+    padding: 0.12em 0.42em;
+    border-radius: 6px;
+    background: var(--cf-accent);
+    color: var(--cf-accent-fg);
+    font-size: 0.8em;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+}
+
+.cf-modal-title {
+    overflow: hidden;
+    color: var(--cf-text);
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cf-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.32rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.cf-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #ffffff;
+}
+
+.cf-modal-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #ffffff;
+}
+
+@media (max-width: 640px) {
+    .cf-modal {
+        padding: 0;
+    }
+
+    .cf-modal-dialog {
+        width: 100vw;
+        height: 100vh;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .cf-artifact-frame-wrap {
+        height: 55vh;
+    }
+
+    .cf-artifact-hint {
+        display: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Settings panel (uses SillyTavern's own theme variables where available)
+   -------------------------------------------------------------------------- */
+
+.cf-settings-host {
+    margin: 0.5rem 0;
+}
+
+.cf-settings {
+    display: block;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.35));
+    border-radius: 10px;
+    background: var(--SmartThemeBlurTintColor, rgba(20, 20, 26, 0.62));
+    color: var(--SmartThemeBodyColor, #e6e6e6);
+    font-size: 0.93em;
+}
+
+.cf-settings-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.75rem;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(90deg, rgba(126, 231, 135, 0.14), transparent 62%);
+}
+
+.cf-settings-summary::-webkit-details-marker {
+    display: none;
+}
+
+.cf-settings-summary::before {
+    content: "▸";
+    display: inline-block;
+    flex: none;
+    color: #4ac26b;
+    font-size: 1.1em;
+    line-height: 1;
+    transition: transform 150ms ease;
+}
+
+.cf-settings[open] > .cf-settings-summary::before {
+    transform: rotate(90deg);
+}
+
+.cf-settings-summary:focus-visible {
+    outline: 2px solid #4ac26b;
+    outline-offset: -2px;
+}
+
+.cf-settings-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.9em;
+    height: 1.9em;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #4ac26b, #2f9e55);
+    color: #041b0a;
+    font-size: 0.84em;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+}
+
+.cf-settings-heading {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.cf-settings-heading b {
+    font-size: 0.98em;
+    font-weight: 800;
+}
+
+.cf-settings-heading small {
+    margin-top: 0.18em;
+    color: var(--SmartThemeQuoteColor, #9da3ae);
+    font-size: 0.74em;
+    font-weight: 400;
+    opacity: 0.9;
+}
+
+.cf-settings-version {
+    margin-left: auto;
+    padding: 0.1em 0.45em;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.35));
+    border-radius: 999px;
+    color: var(--SmartThemeQuoteColor, #9da3ae);
+    font-size: 0.7em;
+    white-space: nowrap;
+}
+
+.cf-settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.62rem;
+    padding: 0.2rem 0.78rem 0.8rem;
+}
+
+.cf-settings-intro {
+    margin: 0.15rem 0 0.1rem;
+    color: var(--SmartThemeQuoteColor, #9da3ae);
+    font-size: 0.82em;
+    line-height: 1.55;
+}
+
+.cf-section-title {
+    margin-top: 0.35rem;
+    padding-top: 0.45rem;
+    border-top: 1px dashed var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.28));
+    color: #4ac26b;
+    font-size: 0.74em;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.cf-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 0.28rem 0.15rem;
+    cursor: pointer;
+}
+
+.cf-toggle-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    line-height: 1.3;
+}
+
+.cf-toggle-copy b {
+    font-size: 0.88em;
+    font-weight: 700;
+}
+
+.cf-toggle-copy small {
+    color: var(--SmartThemeQuoteColor, #9da3ae);
+    font-size: 0.74em;
+    font-weight: 400;
+    line-height: 1.4;
+    opacity: 0.92;
+}
+
+.cf-check {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cf-switch-ui {
+    position: relative;
+    flex: none;
+    width: 2.7em;
+    height: 1.5em;
+    border-radius: 999px;
+    background: rgba(127, 127, 127, 0.38);
+    transition: background-color 160ms ease;
+}
+
+.cf-switch-ui::after {
+    content: "";
+    position: absolute;
+    top: 0.19em;
+    left: 0.19em;
+    width: 1.12em;
+    height: 1.12em;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 160ms ease;
+}
+
+.cf-check:checked + .cf-switch-ui {
+    background: #3fb950;
+}
+
+.cf-check:checked + .cf-switch-ui::after {
+    transform: translateX(1.2em);
+}
+
+.cf-check:focus-visible + .cf-switch-ui {
+    outline: 2px solid #4ac26b;
+    outline-offset: 2px;
+}
+
+.cf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.24rem;
+    font-size: 0.85em;
+}
+
+.cf-field > span {
+    font-weight: 700;
+}
+
+.cf-field > small {
+    color: var(--SmartThemeQuoteColor, #9da3ae);
+    font-size: 0.88em;
+    line-height: 1.45;
+    opacity: 0.92;
+}
+
+.cf-settings .cf-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.1em;
+    padding: 0.38em 0.55em;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.4));
+    border-radius: 7px;
+    background: rgba(127, 127, 127, 0.12);
+    color: inherit;
+    font: inherit;
+    font-size: 0.96em;
+    line-height: 1.4;
+}
+
+.cf-settings .cf-input:focus {
+    outline: 2px solid rgba(74, 194, 107, 0.55);
+    outline-offset: 1px;
+    border-color: #4ac26b;
+}
+
+.cf-settings .cf-select {
+    cursor: pointer;
+}
+
+.cf-settings .cf-number {
+    width: 5.5em;
+    min-width: 5.5em;
+    text-align: center;
+}
+
+.cf-field-inline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.55rem;
+}
+
+.cf-field-inline > span {
+    grid-column: 1;
+}
+
+.cf-field-inline > .cf-input {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.cf-field-inline > small {
+    grid-column: 1 / -1;
+}
+
+.cf-textarea {
+    min-height: 6.4rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    font-size: 0.88em !important;
+    resize: vertical;
+}
+
+.cf-settings-actions {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-top: 0.2rem;
+}
+
+.cf-settings-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0.45em 0.75em;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.4));
+    border-radius: 8px;
+    background: rgba(127, 127, 127, 0.13);
+    color: inherit;
+    font: inherit;
+    font-size: 0.82em;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.cf-settings-btn:hover {
+    border-color: #4ac26b;
+    background: rgba(74, 194, 107, 0.14);
+}
+
+.cf-settings-btn:focus-visible {
+    outline: 2px solid #4ac26b;
+    outline-offset: 2px;
+}
+
+.cf-settings-btn-primary {
+    border-color: #3fb950;
+    background: rgba(63, 185, 80, 0.2);
+}
+
+.cf-settings-foot {
+    margin: 0.1rem 0 0;
+    color: var(--SmartThemeQuoteColor, #9da3ae);
+    font-size: 0.7em;
+    line-height: 1.4;
+    opacity: 0.75;
+}
+
+@media (max-width: 480px) {
+    .cf-toolbar {
+        padding-left: 0.55rem;
+    }
+
+    .cf-toolbar-actions {
+        justify-content: flex-start;
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .cf-settings-summary {
+        gap: 0.4rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-btn,
+    .cf-artifact-caret,
+    .cf-settings-summary::before,
+    .cf-switch-ui,
+    .cf-switch-ui::after {
+        transition: none !important;
+    }
+}

@@ -1,0 +1,14 @@
+﻿{
+    "display_name": "CodeForge 浠ｇ爜宸ュ潑",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "dependencies": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "CodeForge",
+    "version": "1.0.0",
+    "homePage": "https://github.com/Saville2333/SillyTavern-CodeForge",
+    "auto_update": true
+}
+
