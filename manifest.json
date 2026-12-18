@@ -1,5 +1,5 @@
-﻿{
-    "display_name": "CodeForge 浠ｇ爜宸ュ潑",
+{
+    "display_name": "CodeForge 代码工坊",
     "loading_order": 100,
     "requires": [],
     "optional": [],
@@ -11,4 +11,3 @@
     "homePage": "https://github.com/Saville2333/SillyTavern-CodeForge",
     "auto_update": true
 }
-
